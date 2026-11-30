@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Central do Robô</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<style>
+:root{color-scheme:light;--plano:#f9f9f7;--face:#fcfcfb;--tinta:#0b0b0b;--tinta2:#52514e;--tinta3:#6f6d68;--grade:#e1e0d9;--eixo:#c3c2b7;--borda:rgba(11,11,11,.10);
+--s1:#2a78d6;--s2:#eb6834;--bom:#0ca30c;--aviso:#fab219;--ruim:#d03b3b;--bomtxt:#006300;--h0:#eef1f4;--h1:#cde2fb;--h2:#9ec5f4;--h3:#6da7ec;--h4:#3987e5;--h5:#1c5cab;--janela:rgba(42,120,214,.09)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--plano:#0d0d0d;--face:#1a1a19;--tinta:#f0efec;--tinta2:#c3c2b7;--tinta3:#9a9892;--grade:#2c2c2a;--eixo:#383835;--borda:rgba(255,255,255,.10);
+--s1:#3987e5;--s2:#d95926;--bomtxt:#0ca30c;--h0:#232322;--h1:#0d366b;--h2:#184f95;--h3:#256abf;--h4:#5598e7;--h5:#9ec5f4;--janela:rgba(57,135,229,.16)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--plano);color:var(--tinta);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,.topo>div{max-width:1120px;margin:0 auto;padding:0 16px}
+.topo{position:sticky;top:0;z-index:5;background:var(--plano);border-bottom:1px solid var(--borda)}
+.topo>div{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:10px;padding-bottom:10px}
+h1{font-size:18px;margin:0}
+h2{font-size:17px;margin:32px 0 10px;scroll-margin-top:90px}
+@media (max-width:560px){.blocos{grid-template-columns:1fr 1fr!important}.blocos .cartao:last-child{grid-column:1/-1}}
+h3{font-size:14px;margin:0 0 2px}
+.sub{color:var(--tinta2);font-size:13px;margin:0 0 12px}
+.estado{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.estado i{width:10px;height:10px;border-radius:50%;background:var(--eixo)}
+.estado.bom i{background:var(--bom)}.estado.aviso i{background:var(--aviso)}.estado.ruim i{background:var(--ruim)}
+.quando{margin-left:auto;color:var(--tinta2);font-size:13px}
+.filtro{display:flex;gap:6px;flex-wrap:wrap;margin:28px 0 -14px}
+button{font:inherit;font-size:13px;color:var(--tinta);background:var(--face);border:1px solid var(--borda);border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--tinta);color:var(--plano);border-color:var(--tinta)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.blocos{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:16px}
+.cartao{background:var(--face);border:1px solid var(--borda);border-radius:12px;padding:14px 16px;min-width:0}
+.cartao+.cartao,.duas+.cartao,.cartao+.duas{margin-top:12px}
+.blocos .cartao{margin-top:0}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}
+.duas>.cartao{margin:0}
+.rot{color:var(--tinta2);font-size:13px}
+.num{font-size:28px;font-weight:600;line-height:1.25}
+.nota{color:var(--tinta2);font-size:12.5px}
+.rola{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;color:var(--tinta2);font-size:12.5px;text-align:right;padding:6px 8px;white-space:nowrap}
+td{padding:8px;border-top:1px solid var(--grade);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.txt,th.txt{text-align:left;white-space:normal;min-width:180px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--tinta2);margin-bottom:8px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:3px}
+.faixa{min-width:720px}
+.faixa .linha{display:grid;grid-template-columns:126px 1fr 34px;align-items:center;gap:8px;height:30px}
+.faixa .linha>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.faixa .pista{position:relative;height:100%;border-top:1px solid var(--grade)}
+.faixa .jan{position:absolute;top:0;bottom:0;background:var(--janela)}
+.faixa .tr{position:absolute;top:6px;bottom:5px;width:2px;border-radius:1px;background:var(--s1)}
+.faixa .tr.ag{background:var(--s2)}
+.faixa .tr.vd{width:10px;height:10px;top:9px;border-radius:50%;margin-left:-5px;background:var(--bom)}
+.faixa .tr.vd.falta{background:transparent;border:2px solid var(--ruim)}
+.faixa .tr.vd.vem{background:transparent;border:2px solid var(--tinta3)}
+.faixa .agora{position:absolute;top:0;bottom:0;width:1px;background:var(--tinta)}
+.faixa .horas{position:relative;height:18px;font-size:11.5px;color:var(--tinta3)}
+.faixa .horas b{position:absolute;font-weight:400;transform:translateX(-50%)}
+.calor{display:grid;gap:2px;min-width:600px;font-size:11.5px;color:var(--tinta3)}
+.calor div{height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.calor .n{justify-content:flex-start;font-size:13px;color:var(--tinta)}
+.calor .h{height:18px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--tinta3);font-size:11.5px;font-family:inherit}
+.hb{display:grid;grid-template-columns:130px 1fr 64px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}
+.hb .b{height:14px;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}
+.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--bomtxt)}.nao{color:var(--ruim)}
+a{color:inherit;text-underline-offset:2px}
+.av{border-left:4px solid var(--aviso);padding:10px 14px;margin-top:12px;background:var(--face);border-radius:0 8px 8px 0;font-size:14px}
+.av.ruim{border-color:var(--ruim)}
+ol.feed{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto;font-size:13.5px}
+ol.feed li{display:grid;grid-template-columns:88px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--grade)}
+ol.feed li:first-child{border:0}
+ol.feed time{color:var(--tinta2);font-variant-numeric:tabular-nums}
+#dica{position:fixed;z-index:9;pointer-events:none;background:var(--tinta);color:var(--plano);font-size:12.5px;padding:6px 10px;border-radius:8px;max-width:280px;white-space:pre-line}
+#porta{max-width:380px;margin:14vh auto;padding:0 16px}
+#porta input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--eixo);border-radius:8px;background:var(--face);color:var(--tinta);margin:6px 0 10px}
+#porta button{width:100%;padding:11px;background:var(--tinta);color:var(--plano);font-size:15px}
+footer{margin:32px 0 40px;color:var(--tinta2);font-size:12.5px}
+</style>
+</head>
+<body>
+<form id="porta" hidden>
+  <h1>Central do Robô</h1>
+  <p class="sub">Os dados estão trancados. Digite a senha (ela fica guardada neste aparelho).</p>
+  <label for="senha">Senha</label>
+  <input id="senha" type="password" autocomplete="current-password">
+  <button>Abrir</button>
+  <p id="msg" class="nao" role="alert"></p>
+</form>
+<div id="app" hidden>
+  <div class="topo"><div><h1>Central do Robô</h1><span id="estado" class="estado"></span><span id="quando" class="quando"></span></div></div>
+  <main id="corpo"></main>
+</div>
+<div id="dica" hidden role="tooltip"></div>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const link = (u, t) => (/^https:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : t);
+const n0 = (v) => Math.round(v || 0).toLocaleString('pt-BR');
+const n1 = (v) => (v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const reais = (v) => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dISO = (t) => new Date(t).toLocaleDateString('sv-SE');
+const hm = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const dm = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}`;
+const soma = (a) => a.reduce((s, x) => s + (x || 0), 0);
+const media = (a) => (a.length ? soma(a) / a.length : 0);
+const ha = (ms) => { const m = Math.max(0, Math.round(ms / 60e3)); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` : `há ${Math.floor(m / 1440)} dia(s)`; };
+const minDe = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + (b || 0); };
+const minAgora = (t) => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+const LOJA = { ml: 'Mercado Livre', shopee: 'Shopee', tiktok: 'TikTok Shop', '?': 'Agendados (loja não anotada)' };
+const REDE = { youtube: 'YouTube', instagram: 'Instagram', story: 'Story', facebook: 'Facebook' };
+let D, periodo = 7, ordemV = 'novos', aberto = false;
+try { periodo = Number(localStorage.central_periodo) || 7; } catch {}
+
+const nomeCanal = (c) => D.canais.find((x) => x.chave === c)?.nome || (c === 'geral' ? 'Canal único (até 28/11)' : c || 'todos');
+const totalDia = (d) => soma(Object.values(d?.canais || {}).map((c) => c.aovivo + c.agendado));
+const vivoDia = (d) => soma(Object.values(d?.canais || {}).map((c) => c.aovivo));
+const agDia = (d) => soma(Object.values(d?.canais || {}).map((c) => c.agendado));
+
+// ------------------------------------------------------------------ partes
+function estado() {
+  const agora = Date.now(), m = minAgora(agora), { janelas } = D.agenda;
+  const j = janelas.find((x) => m >= x.ini && m < x.fim);
+  const prox = janelas.find((x) => x.ini > m);
+  const volta = prox ? `às ${prox.texto.split('-')[0]}` : `amanhã às ${janelas[0]?.texto.split('-')[0] || ''}`;
+  const vivo = !D.robo.desligou && (aberto ? agora - D.robo.ultima < 15 * 60e3 : agora - D.gerado < 45 * 60e3);
+  if (vivo) return ['bom', j ? `Trabalhando, janela ${j.texto}` : 'Ligado, fora da janela (ritmo leve)'];
+  if (j && m - j.ini > 40) return ['ruim', 'Sem notícias do robô no meio da janela'];
+  if (aberto) return ['aviso', 'Robô parado'];
+  return ['', janelas.length ? `PC desligado, volta ${volta}` : 'PC desligado'];
+}
+
+function avisos() {
+  const l = [], agora = D.gerado, hoje = dISO(agora);
+  const d = D.dias[hoje];
+  if (estado()[0] === 'ruim') l.push(['ruim', 'Era para o robô estar postando agora, mas não chega notícia dele. Confira se o PC ligou e se a internet está funcionando.']);
+  if (d?.erros['ml-login']) l.push(['', `O Mercado Livre pediu login ou captcha ${d.erros['ml-login']}x hoje. Enquanto não resolver na janela do Chrome do robô, saem menos ofertas com cupom.`]);
+  for (const c of D.canais) {
+    const h = c.ultimo ? (agora - c.ultimo) / 3600e3 : null;
+    if (h === null || (h > 4 && new Date(agora).getHours() >= 12)) l.push(['', `${c.nome} está sem post ${c.ultimo ? ha(agora - c.ultimo) : 'desde o começo'}.`]);
+  }
+  for (const v of slots()) if (v.tipo === 'falta') l.push(['', `O vídeo das ${v.h} não saiu.`]);
+  for (const s of D.redesHoje.saidos) for (const [r, msg] of Object.entries(s.erros)) l.push(['', `Vídeo das ${hm(s.quando)}: falhou em ${r} (${msg}).`]);
+  if (d?.falhasWhats) l.push(['', `${d.falhasWhats} post(s) de hoje não saíram no WhatsApp (só no Telegram).`]);
+  return l.map(([c, t]) => `<div class="av ${c}">${esc(t)}</div>`).join('');
+}
+
+// vídeos do dia: cada horário de REDES_HORAS e o que aconteceu com ele
+function slots() {
+  const m = minAgora(D.gerado);
+  const livres = [...D.redesHoje.saidos];
+  return D.agenda.redes.map((h) => {
+    const i = livres.findIndex((s) => { const x = minAgora(s.quando) - minDe(h); return x >= 0 && x < 50; });
+    if (i >= 0) return { h, tipo: 'saiu', v: livres.splice(i, 1)[0] };
+    const passou = m - minDe(h);
+    return { h, tipo: passou > 40 ? 'falta' : passou >= 0 ? 'fazendo' : 'vem' };
+  });
+}
+
+function blocos() {
+  const hoje = dISO(D.gerado), d = D.dias[hoje], hAgora = new Date(D.gerado).getHours();
+  const ate = (x) => soma(Object.values(x?.horas || {}).map((a) => soma(a.slice(0, hAgora))));
+  const ant = Object.keys(D.dias).filter((k) => k < hoje).slice(-7).map((k) => D.dias[k]);
+  const base = media(ant.map(ate)), agora = ate(d);
+  const dif = base ? Math.round((agora / base - 1) * 100) : null;
+  const pess = soma(D.canais.map((c) => c.whatsapp)) + soma(D.canais.map((c) => c.telegram));
+  const diasR = Object.keys(D.resultados.dias), ult = D.resultados.dias[diasR.at(-1)] || {}, pen = D.resultados.dias[diasR.at(-2)];
+  const views = soma(Object.values(ult.views || {}));
+  const v30 = D.resultados.vendas.filter((v) => v.quando > D.gerado - 30 * 86400e3 && !/cancel/i.test(v.situacao || ''));
+  const s = slots(), saiu = s.filter((x) => x.tipo === 'saiu').length;
+  const bloco = (r, v, n) => `<div class="cartao"><div class="rot">${r}</div><div class="num">${v}</div><div class="nota">${n}</div></div>`;
+  return `<div class="blocos">${[
+    bloco('Posts hoje', n0(totalDia(d)), dif === null ? `${n0(vivoDia(d))} ao vivo, ${n0(agDia(d))} agendados` : `<span class="${dif >= 0 ? 'ok' : 'nao'}">${dif >= 0 ? '▲ +' : '▼ '}${dif}%</span> em relação aos últimos 7 dias até ${hAgora}h`),
+    bloco('Vídeos hoje', `${saiu} de ${s.length || 0}`, s.find((x) => x.tipo === 'vem') ? `próximo às ${s.find((x) => x.tipo === 'vem').h}` : 'dia completo'),
+    bloco('Pessoas nos canais', n0(pess), `WhatsApp ${n0(soma(D.canais.map((c) => c.whatsapp)))} (grupos novos), Telegram ${n0(soma(D.canais.map((c) => c.telegram)))}`),
+    bloco('Visualizações dos vídeos', n0(views), pen?.views ? `${views - soma(Object.values(pen.views)) >= 0 ? '+' : ''}${n0(views - soma(Object.values(pen.views)))} desde ${dm(diasR.at(-2))}` : 'YouTube + Facebook, desde o começo'),
+    bloco('Comissão Shopee, 30 dias', reais(soma(v30.map((v) => v.comissao))), `${v30.length} venda(s)`),
+  ].join('')}</div>`;
+}
+
+function faixa() {
+  const hoje = dISO(D.gerado), H0 = 7, H1 = 24, px = (min) => ((min / 60 - H0) / (H1 - H0)) * 100;
+  const ps = D.posts.filter((p) => dISO(p.t) === hoje);
+  const jan = D.agenda.janelas.map((j) => `<span class="jan" style="left:${px(j.ini)}%;width:${px(j.fim) - px(j.ini)}%"></span>`).join('');
+  const ag = `<span class="agora" style="left:${px(minAgora(D.gerado))}%"></span>`;
+  const linhas = D.canais.map((c) => {
+    const l = ps.filter((p) => p.canal === c.chave);
+    return `<div class="linha"><span>${esc(c.nome)}</span><div class="pista" data-canal="${esc(c.chave)}">${jan}${l.map((p) => `<span class="tr ${p.modo === 'agendado' ? 'ag' : ''}" style="left:${px(minAgora(p.t)).toFixed(2)}%;${p.t > D.gerado ? 'opacity:.4' : ''}"></span>`).join('')}${ag}</div><span>${l.filter((p) => p.t <= D.gerado).length}</span></div>`;
+  }).join('');
+  const vs = slots().map((s) => {
+    const dica = s.tipo === 'saiu' ? `Vídeo das ${s.h}: ${nomeCanal(s.v.canal)}\nSaiu em ${Object.keys(s.v.links).map((k) => REDE[k] || k).join(', ') || 'nenhuma rede'}` : `Vídeo das ${s.h}: ${{ falta: 'não saiu', fazendo: 'sendo feito agora', vem: 'ainda vai sair' }[s.tipo]}`;
+    return `<span class="tr vd ${s.tipo === 'saiu' ? '' : s.tipo === 'falta' ? 'falta' : 'vem'}" tabindex="0" data-dica="${esc(dica)}" style="left:${px(minDe(s.h))}%"></span>`;
+  }).join('');
+  const horas = Array.from({ length: 9 }, (_, i) => H0 + i * 2).map((h) => `<b style="left:${px(h * 60)}%">${h}h</b>`).join('');
+  return `<h2>O dia do robô, ${dm(hoje)}</h2><div class="cartao"><div class="leg"><span><i style="background:var(--s1)"></i>Post ao vivo (Telegram e WhatsApp)</span><span><i style="background:var(--s2)"></i>Post agendado (só Telegram)</span><span><i style="background:var(--bom);border-radius:50%"></i>Vídeo</span><span><i style="background:var(--janela)"></i>Janela com PC ligado</span></div>
+  <div class="rola"><div class="faixa">${linhas}<div class="linha"><span>Vídeos</span><div class="pista">${jan}${vs}${ag}</div><span>${slots().filter((s) => s.tipo === 'saiu').length}</span></div><div class="linha" style="height:20px"><span></span><div class="horas">${horas}</div><span></span></div></div></div></div>`;
+}
+
+const diasPeriodo = () => {
+  const todos = Object.keys(D.dias), hoje = dISO(D.gerado);
+  if (periodo >= 999) return todos;
+  return Array.from({ length: periodo }, (_, i) => dISO(new Date(`${hoje}T12:00:00`).getTime() - (periodo - 1 - i) * 86400e3));
+};
+
+// nas médias o dia de hoje (pela metade) não entra
+const inteiros = (ds) => (ds.length > 1 ? ds.filter((d) => d !== dISO(D.gerado)) : ds);
+const larguraGrafico = () => (innerWidth < 600 ? 340 : 640);
+
+// colunas empilhadas por dia. series: [{nome, cor, v:(dia)=>n}]
+function colunas(dias, series, titulo) {
+  const W = larguraGrafico(), A = 190, e = 34, b = 20, n = dias.length, passo = (W - e) / n, larg = Math.min(24, passo * 0.7);
+  const tot = dias.map((d) => soma(series.map((s) => s.v(d)))), max = Math.max(...tot, 1);
+  const p10 = 10 ** Math.floor(Math.log10(max)), q = [1, 2, 2.5, 5, 10].map((x) => x * p10).find((x) => x * 4 >= max && (x >= 1)) || 1, degrau = Math.max(1, q), topo = Math.ceil(max / degrau) * degrau;
+  const y = (v) => (A - b) - (v / topo) * (A - b - 14);
+  let s = '';
+  for (let v = 0; v <= topo; v += degrau) s += `<line x1="${e}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v ? 'grade' : 'eixo'})"/><text x="${e - 6}" y="${y(v) + 4}" text-anchor="end">${n0(v)}</text>`;
+  const cada = Math.ceil(n / (W / 52));
+  dias.forEach((d, i) => {
+    const x = e + passo * i + (passo - larg) / 2;
+    let ac = 0;
+    series.forEach((se, k) => {
+      const v = se.v(d);
+      if (!v) return;
+      const y1 = y(ac), y2 = y(ac + v), alt = Math.max(1, y1 - y2 - (ac ? 2 : 0)), ultimo = series.slice(k + 1).every((o) => !o.v(d)), r = ultimo ? Math.min(4, alt, larg / 2) : 0;
+      s += `<path d="M${x} ${y2 + alt}V${y2 + r}Q${x} ${y2} ${x + r} ${y2}H${x + larg - r}Q${x + larg} ${y2} ${x + larg} ${y2 + r}V${y2 + alt}Z" fill="${se.cor}"/>`;
+      ac += v;
+    });
+    if (i % cada === 0) s += `<text x="${x + larg / 2}" y="${A - 4}" text-anchor="middle">${dm(d)}</text>`;
+    s += `<rect x="${e + passo * i}" y="0" width="${passo}" height="${A - b}" fill="transparent" data-dica="${esc(`${dm(d)}: ${n0(tot[i])}${series.length > 1 ? series.map((o) => `\n${o.nome}: ${n0(o.v(d))}`).join('') : ''}`)}"/>`;
+  });
+  const leg = series.length > 1 ? `<div class="leg">${series.map((o) => `<span><i style="background:${o.cor}"></i>${o.nome}</span>`).join('')}</div>` : '';
+  return `${leg}<svg viewBox="0 0 ${W} ${A}" role="img" aria-label="${esc(titulo)}">${s}</svg>`;
+}
+
+function linhas(dias, series, titulo) {
+  const W = larguraGrafico(), A = 190, e = 34, b = 20, dir = 90, max = Math.max(1, ...series.flatMap((s) => dias.map(s.v)).filter((v) => v != null));
+  const degrau = Math.max(1, [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000].find((x) => x * 4 >= max) || Math.ceil(max / 4)), topo = Math.ceil(max / degrau) * degrau;
+  const x = (i) => e + (dias.length > 1 ? (i / (dias.length - 1)) * (W - e - dir) : 0), y = (v) => (A - b) - (v / topo) * (A - b - 14);
+  let s = '';
+  for (let v = 0; v <= topo; v += degrau) s += `<line x1="${e}" x2="${W - dir}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v ? 'grade' : 'eixo'})"/><text x="${e - 6}" y="${y(v) + 4}" text-anchor="end">${n0(v)}</text>`;
+  const cada = Math.ceil(dias.length / ((W - dir) / 60));
+  dias.forEach((d, i) => { if (i % cada === 0) s += `<text x="${x(i)}" y="${A - 4}" text-anchor="middle">${dm(d)}</text>`; });
+  for (const se of series) {
+    const pts = dias.map((d, i) => [x(i), se.v(d)]).filter((p) => p[1] != null);
+    if (!pts.length) continue;
+    const [fx, fv] = pts.at(-1);
+    s += `<polyline points="${pts.map(([a, v]) => `${a},${y(v)}`).join(' ')}" fill="none" stroke="${se.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${fx}" cy="${y(fv)}" r="4" fill="${se.cor}" stroke="var(--face)" stroke-width="2"/><text x="${fx + 9}" y="${y(fv) + 4}" style="fill:var(--tinta)">${se.nome} ${n0(fv)}</text>`;
+  }
+  const passo = (W - e - dir) / Math.max(1, dias.length - 1);
+  dias.forEach((d, i) => (s += `<rect x="${x(i) - passo / 2}" y="0" width="${passo}" height="${A - b}" fill="transparent" data-dica="${esc(`${dm(d)}${series.map((o) => `\n${o.nome}: ${o.v(d) ?? 'sem dado'}`).join('')}`)}"/>`));
+  return `<div class="leg">${series.map((o) => `<span><i style="background:${o.cor}"></i>${o.nome}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${A}" role="img" aria-label="${esc(titulo)}">${s}</svg>`;
+}
+
+const barras = (l) => { const m = Math.max(1, ...l.map((x) => x[1])); return l.map(([n, v, t]) => `<div class="hb"><span>${esc(n)}</span><span class="b" style="width:${(v / m) * 100}%"></span><span>${t ?? n0(v)}</span></div>`).join(''); };
+
+function ritmo() {
+  const ds = diasPeriodo(), hoje = dISO(D.gerado), dd = (d) => D.dias[d], com = inteiros(ds).filter((d) => totalDia(dd(d)));
+  const jan = D.agenda.janelas.map((j) => {
+    const w = com.map((d) => dd(d).janelas[j.texto]).filter(Boolean), h = dd(hoje)?.janelas[j.texto];
+    const n = soma(w.map((x) => x.n));
+    return `<tr><td>${j.texto}</td><td>${h ? h.posts : minAgora(D.gerado) < j.ini ? 'ainda vem' : '0'}</td><td>${n1(media(w.map((x) => x.posts)))}</td><td>${n ? `${n1(soma(w.map((x) => x.soma)) / n)} min` : ''}</td></tr>`;
+  }).join('');
+  const hs = Array.from({ length: 16 }, (_, i) => i + 7);
+  const cel = D.canais.map((c) => hs.map((h) => media(com.filter((d) => dd(d).horas[c.chave]).map((d) => dd(d).horas[c.chave][h]))));
+  const max = Math.max(0.1, ...cel.flat());
+  const calor = `<div class="calor" style="grid-template-columns:126px repeat(${hs.length},1fr)"><div class="h"></div>${hs.map((h) => `<div class="h">${h}h</div>`).join('')}${D.canais.map((c, i) => `<div class="n">${esc(c.nome)}</div>${cel[i].map((v, k) => `<div tabindex="-1" style="background:var(--h${v ? Math.min(5, Math.ceil((v / max) * 5)) : 0})" data-dica="${esc(`${c.nome}, ${hs[k]}h\n${n1(v)} posts por dia em média`)}"></div>`).join('')}`).join('')}</div>`;
+  const min = media(com.map((d) => dd(d).minutos));
+  return `<h2>Ritmo de postagem</h2><div class="duas"><div class="cartao"><h3>Posts por dia</h3><p class="sub">Média de ${n0(media(com.map((d) => totalDia(dd(d)))))} por dia, com o PC ligado ${n1(min / 60)} h por dia</p>${colunas(ds, [{ nome: 'Ao vivo', cor: 'var(--s1)', v: (d) => vivoDia(dd(d)) }, { nome: 'Agendado no Telegram', cor: 'var(--s2)', v: (d) => agDia(dd(d)) }], 'Posts por dia')}</div>
+  <div class="cartao"><h3>Cada janela do dia</h3><p class="sub">Posts ao vivo e tempo entre um post e outro</p><div class="rola"><table><thead><tr><th>Janela</th><th>Hoje</th><th>Média</th><th>Entre posts</th></tr></thead><tbody>${jan}</tbody></table></div></div></div>
+  <div class="cartao"><h3>Em que horas cada canal recebe post</h3><p class="sub">Quanto mais forte a cor, mais posts naquela hora (o máximo é ${n1(max)} por dia)</p><div class="rola">${calor}</div></div>`;
+}
+
+function canais() {
+  const ds = diasPeriodo().filter((d) => D.dias[d]), hoje = dISO(D.gerado);
+  const extra = [...new Set(ds.flatMap((d) => Object.keys(D.dias[d].canais)))].filter((k) => !D.canais.some((c) => c.chave === k)).map((chave) => ({ chave, nome: nomeCanal(chave) }));
+  const so = (d, c, k) => D.dias[d]?.canais[c]?.[k] || 0;
+  const mediaCanal = (c) => media(inteiros(ds).filter((d) => D.dias[d].canais[c]).map((d) => so(d, c, 'aovivo') + so(d, c, 'agendado')));
+  const linha = [...D.canais, ...extra].map((c) => {
+    const v = soma(ds.map((d) => so(d, c.chave, 'aovivo'))), a = soma(ds.map((d) => so(d, c.chave, 'agendado'))), sem = soma(ds.map((d) => D.dias[d].semOferta[c.chave]));
+    return `<tr><td>${esc(c.nome)}</td><td>${so(hoje, c.chave, 'aovivo') + so(hoje, c.chave, 'agendado')}</td><td>${n0(mediaCanal(c.chave))}</td><td>${n0(v)}</td><td>${n0(a)}</td><td>${n0(sem)}</td><td>${c.ultimo ? ha(D.gerado - c.ultimo) : ''}</td><td>${c.whatsapp ?? ''}</td><td>${c.telegram ?? ''}</td></tr>`;
+  }).join('');
+  const lojas = {};
+  for (const d of ds) for (const [k, v] of Object.entries(D.dias[d].lojas)) lojas[k] = (lojas[k] || 0) + v;
+  const ll = Object.entries(lojas).sort((a, b) => b[1] - a[1]), tot = soma(ll.map((x) => x[1])) || 1;
+  return `<h2>Canais</h2><div class="cartao"><div class="rola"><table><thead><tr><th>Canal</th><th>Hoje</th><th>Por dia</th><th>Ao vivo</th><th>Agendados</th><th>Vezes sem oferta</th><th>Último post</th><th>WhatsApp</th><th>Telegram</th></tr></thead><tbody>${linha}</tbody></table></div><p class="nota">"Vezes sem oferta": chegou a vez do canal e não havia produto novo que passasse nas regras. WhatsApp e Telegram são pessoas (contando você e o robô); a comunidade antiga da Casa não entra na conta.</p></div>
+  <div class="cartao"><h3>De qual loja saíram os posts</h3><p class="sub">No período escolhido</p>${barras(ll.map(([k, v]) => [LOJA[k] || k, v, `${n0((v / tot) * 100)}%`]))}<p class="nota">Também saíram ${n0(soma(ds.map((d) => D.dias[d].cupons)))} posts de cupons e ${n0(soma(ds.map((d) => D.dias[d].convites)))} rodadas de convite.</p></div>`;
+}
+
+function videos() {
+  const ds = diasPeriodo(), set = new Set(ds);
+  const lista = D.videos.map((v) => {
+    const r = D.redesTodas.find((x) => x.links?.youtube?.endsWith(v.id));
+    return { t: v.sai, titulo: v.titulo, canal: r?.canal, url: `https://youtube.com/shorts/${v.id}`, yt: v.views ?? null, fb: r?.fb?.views ?? null, ig: r?.ig?.curtidas ?? null, links: r?.links, existe: v.titulo != null };
+  }).filter((v) => set.has(dISO(v.t)));
+  const tot = (v) => (v.yt || 0) + (v.fb || 0);
+  const ord = lista.filter((v) => v.existe).sort((a, b) => (ordemV === 'vistos' ? tot(b) - tot(a) : b.t - a.t)).slice(0, 40);
+  const porDia = {};
+  for (const v of lista) (porDia[dISO(v.t)] ??= []).push(v);
+  const s = slots();
+  const marca = (v, k) => (v.links[k] ? `<span class="ok">✓</span> ${link(v.links[k], 'ver')}` : '<span class="nao">✕ não saiu</span>');
+  const hoje = s.map((x) => `<tr><td>${x.h}</td>${x.tipo === 'saiu' ? `<td class="txt">${esc(nomeCanal(x.v.canal))}</td><td>${marca(x.v, 'youtube')}</td><td>${marca(x.v, 'instagram')}</td><td>${x.v.links.story ? '<span class="ok">✓</span> saiu' : '<span class="nao">✕ não saiu</span>'}</td><td>${marca(x.v, 'facebook')}</td>` : `<td class="txt" colspan="5">${{ falta: '<span class="nao">✕ não saiu</span>', fazendo: 'sendo feito agora', vem: 'ainda vai sair' }[x.tipo]}</td>`}</tr>`).join('');
+  const sumidos = lista.filter((v) => !v.existe && v.t <= D.gerado).length;
+  return `<h2>Robô de vídeos</h2><div class="duas"><div class="cartao"><h3>Vídeos de hoje</h3><p class="sub">O mesmo vídeo vai para as 4 redes</p><div class="rola"><table><thead><tr><th>Hora</th><th class="txt">Canal</th><th>YouTube</th><th>Instagram</th><th>Story</th><th>Facebook</th></tr></thead><tbody>${hoje || '<tr><td>Nenhum horário ligado</td></tr>'}</tbody></table></div></div>
+  <div class="cartao"><h3>Visualizações por dia em que o vídeo saiu</h3><p class="sub">${n0(lista.filter((v) => v.existe).length)} vídeos no ar, ${n0(media(lista.filter((v) => v.existe).map(tot)))} visualizações em média cada um (YouTube + Facebook)</p>${colunas(ds, [{ nome: 'Visualizações', cor: 'var(--s1)', v: (d) => soma((porDia[d] || []).map(tot)) }], 'Visualizações por dia')}</div></div>
+  <div class="cartao"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><h3 style="flex:1">Vídeos do período</h3><button data-ordem="novos" aria-pressed="${ordemV === 'novos'}">Mais novos</button><button data-ordem="vistos" aria-pressed="${ordemV === 'vistos'}">Mais vistos</button></div><div class="rola" style="max-height:440px;overflow:auto"><table><thead><tr><th class="txt">Vídeo</th><th>Saiu</th><th>YouTube</th><th>Facebook</th><th>Curtidas Instagram</th></tr></thead><tbody>${ord.map((v) => `<tr><td class="txt">${link(v.url, esc(v.titulo))}</td><td>${dm(dISO(v.t))} ${hm(v.t)}</td><td>${v.yt == null ? '' : n0(v.yt)}</td><td>${v.fb == null ? '' : n0(v.fb)}</td><td>${v.ig ?? ''}</td></tr>`).join('') || '<tr><td>Nenhum vídeo no período</td></tr>'}</tbody></table></div><p class="nota">As visualizações do Instagram não aparecem porque a Meta pede outra permissão.${sumidos ? ` Outros ${sumidos} vídeo(s) que o robô postou no período não estão mais no YouTube.` : ''}</p></div>`;
+}
+
+function resultados() {
+  const hoje = dISO(D.gerado), reg = new Map(D.crescimento.map((d) => [d.dia, d]));
+  if (!reg.has(hoje) && D.canais.some((c) => c.whatsapp != null)) reg.set(hoje, { dia: hoje, canais: Object.fromEntries(D.canais.map((c) => [c.chave, { whatsapp: c.whatsapp, telegram: c.telegram, grupos: c.grupos }])) });
+  const tot = (d, k) => { const r = reg.get(d); if (!r) return null; if (!r.canais) return r[k] ?? null; const v = Object.values(r.canais).map((c) => c[k]).filter((x) => x != null); return v.length ? soma(v) : null; };
+  const ini = periodo >= 999 ? '' : diasPeriodo()[0];
+  const ds = [...reg.keys()].sort().filter((d) => d >= ini);
+  const troca = [...reg.values()].find((r) => Object.values(r.canais || {}).some((c) => c.grupos))?.dia;
+  const entrou = [...reg.values()].find((r) => r.canais)?.dia;
+  const obs = [entrou && entrou >= ini ? `Em ${dm(entrou)} passou a contar os 5 canais (antes só o da Casa).` : '', troca && troca >= ini ? `Em ${dm(troca)} as comunidades do WhatsApp viraram grupos novos, e a contagem recomeçou.` : ''].join(' ');
+  const dr = Object.keys(D.resultados.dias), u = D.resultados.dias[dr.at(-1)] || {}, p = D.resultados.dias[dr.at(-8)] || D.resultados.dias[dr[0]] || {}, dp = dr.at(-8) || dr[0];
+  const dif = (a, b) => (a == null || b == null || dr.length < 2 ? '' : ` (${a - b >= 0 ? '+' : ''}${n0(a - b)} desde ${dm(dp)})`);
+  const seg = Object.entries(u.seguidores || {}).map(([k, v]) => `<tr><td>${REDE[k]}</td><td>${n0(v)}${dif(v, p.seguidores?.[k])}</td><td>${u.views?.[k] == null ? 'sem acesso' : n0(u.views[k]) + dif(u.views[k], p.views?.[k])}</td></tr>`).join('');
+  const desde = periodo >= 999 ? 0 : new Date(`${diasPeriodo()[0]}T00:00:00`).getTime();
+  const vs = D.resultados.vendas.filter((v) => v.quando >= desde);
+  const falhas = Object.entries(D.resultados.falhas || {});
+  return `<h2>Resultados</h2><div class="duas"><div class="cartao"><h3>Pessoas nos canais</h3><p class="sub">Somando todos os canais</p>${ds.length ? linhas(ds, [{ nome: 'WhatsApp', cor: 'var(--s1)', v: (d) => tot(d, 'whatsapp') }, { nome: 'Telegram', cor: 'var(--s2)', v: (d) => tot(d, 'telegram') }], 'Pessoas nos canais por dia') : 'Sem contagem no período.'}<p class="nota">${esc(obs)}</p></div>
+  <div class="cartao"><h3>Redes dos vídeos</h3><p class="sub">Seguidores e visualizações desde o começo</p><div class="rola"><table><thead><tr><th>Rede</th><th>Seguidores</th><th>Visualizações</th></tr></thead><tbody>${seg}</tbody></table></div><h3 style="margin-top:18px">Vendas</h3><p class="sub">No período escolhido</p><div class="rola"><table><tbody><tr><td>Shopee</td><td>${vs.length} venda(s)</td><td>${reais(soma(vs.map((v) => v.comissao)))} de comissão</td></tr><tr><td>Mercado Livre</td><td colspan="2">${link('https://www.mercadolivre.com.br/afiliados/dashboard', 'ver no site de afiliados')}</td></tr></tbody></table></div>${vs.slice(-8).reverse().map((v) => `<p class="nota">${dm(dISO(v.quando))}: ${esc(v.itens.join(', '))}, ${reais(v.comissao)} (${esc(v.situacao)})</p>`).join('')}${falhas.length ? `<p class="nota nao">Não consegui atualizar agora: ${esc(falhas.map(([k, v]) => `${k} (${v})`).join('; '))}. Os números são da última vez que deu certo.</p>` : ''}</div></div>`;
+}
+
+const FEED = {
+  post: (e) => `✅ ${esc(nomeCanal(e.canal))}: ${esc(e.titulo)}`,
+  cupons: (e) => esc(e.texto), convite: (e) => esc(e.texto), desligou: (e) => esc(e.texto), janela: (e) => esc(e.texto),
+  ligou: () => '🤖 Robô ligou', video: (e) => `🎬 Vídeo pronto: ${esc(e.titulo)}`, rede: (e) => `▶️ Vídeo publicado: ${esc(REDE[e.rede])}`,
+  semoferta: (e) => `Sem oferta nova para ${esc(nomeCanal(e.canal))}, passou para o próximo`, erro: (e) => `⚠️ ${esc(D.tiposErro[e.tipo]?.nome || e.texto)}`,
+};
+function problemas() {
+  const ds = diasPeriodo().filter((d) => D.dias[d]), c = {};
+  for (const d of ds) for (const [k, v] of Object.entries(D.dias[d].erros)) c[k] = (c[k] || 0) + v;
+  const l = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  const ult = (k) => D.erros.findLast((e) => e.tipo === k);
+  return `<h2>Problemas e atividade</h2><div class="duas"><div class="cartao"><h3>Avisos no período</h3><p class="sub">Do que mais aconteceu para o que menos aconteceu</p>${l.length ? `<div class="rola"><table><thead><tr><th class="txt">O que aconteceu</th><th>Vezes</th><th>Último</th></tr></thead><tbody>${l.map(([k, v]) => `<tr><td class="txt">${esc(D.tiposErro[k]?.nome || k)}<div class="nota">${esc(D.tiposErro[k]?.fazer || '')}</div></td><td>${n0(v)}</td><td>${ult(k) ? `<span tabindex="0" data-dica="${esc(ult(k).texto)}">${dm(dISO(ult(k).t))} ${hm(ult(k).t)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>` : 'Nenhum problema no período.'}</div>
+  <div class="cartao"><h3>O que o robô fez por último</h3><p class="sub">Mais novo primeiro</p><ol class="feed">${[...D.atividade].reverse().map((e) => `<li><time>${dISO(e.t) === dISO(D.gerado) ? '' : dm(dISO(e.t)) + ' '}${hm(e.t)}</time><span>${(FEED[e.e] || (() => ''))(e)}</span></li>`).join('')}</ol></div></div>`;
+}
+
+function desenhar() {
+  const [c, t] = estado();
+  $('#estado').className = `estado ${c}`;
+  $('#estado').innerHTML = `<i></i>${esc(t)}`;
+  $('#quando').textContent = `${aberto ? 'ao vivo, ' : 'dados de '}${dISO(D.gerado) === dISO(Date.now()) ? '' : dm(dISO(D.gerado)) + ' '}${hm(D.gerado)}${aberto ? '' : ` (${ha(Date.now() - D.gerado)})`}`;
+  const rol = document.querySelector('.feed')?.scrollTop;
+  const filtro = `<div class="filtro" role="group" aria-label="Período">${[[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [999, 'Tudo']].map(([v, n]) => `<button data-p="${v}" aria-pressed="${periodo === v}">${n}</button>`).join('')}</div>`;
+  $('#corpo').innerHTML = `${avisos()}${blocos()}${faixa()}${filtro}${ritmo()}${canais()}${videos()}${resultados()}${problemas()}<footer>Posts e ritmo vêm do diário do robô. Redes e vendas foram conferidas ${D.resultados.quando ? `em ${dm(dISO(D.resultados.quando))} às ${hm(D.resultados.quando)}` : 'ainda não'}.</footer>`;
+  if (rol) document.querySelector('.feed').scrollTop = rol;
+}
+
+// ------------------------------------------------------------------ interação
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (b?.dataset.p) { periodo = Number(b.dataset.p); try { localStorage.central_periodo = periodo; } catch {} desenhar(); document.querySelector(`[data-p="${periodo}"]`)?.focus(); }
+  if (b?.dataset.ordem) { ordemV = b.dataset.ordem; desenhar(); document.querySelector(`[data-ordem="${ordemV}"]`)?.focus(); }
+});
+const dica = $('#dica');
+function mostrar(texto, x, y) {
+  if (!texto) return (dica.hidden = true);
+  dica.textContent = texto;
+  dica.hidden = false;
+  const r = dica.getBoundingClientRect();
+  dica.style.left = `${Math.max(8, Math.min(innerWidth - r.width - 8, x + 12))}px`;
+  dica.style.top = `${y - r.height - 12 < 4 ? y + 18 : y - r.height - 12}px`;
+}
+document.addEventListener('pointermove', (ev) => {
+  const alvo = ev.target.closest?.('[data-dica]');
+  if (alvo) return mostrar(alvo.dataset.dica, ev.clientX, ev.clientY);
+  const pista = ev.target.closest?.('.pista[data-canal]');
+  if (pista && D) { // o post mais perto do mouse naquela linha
+    const r = pista.getBoundingClientRect(), min = (7 + ((ev.clientX - r.left) / r.width) * 17) * 60;
+    const p = D.posts.filter((q) => q.canal === pista.dataset.canal && dISO(q.t) === dISO(D.gerado)).sort((a, b) => Math.abs(minAgora(a.t) - min) - Math.abs(minAgora(b.t) - min))[0];
+    if (p && Math.abs(minAgora(p.t) - min) < 12) return mostrar(`${hm(p.t)} ${p.modo === 'agendado' ? (p.t > D.gerado ? 'vai sair no Telegram' : 'agendado, Telegram') : p.whats ? 'Telegram e WhatsApp' : 'só Telegram'}${p.loja ? `, ${LOJA[p.loja]}` : ''}\n${p.titulo}`, ev.clientX, ev.clientY);
+  }
+  mostrar('');
+});
+document.addEventListener('focusin', (ev) => { const a = ev.target.closest?.('[data-dica]'); if (a) { const r = a.getBoundingClientRect(); mostrar(a.dataset.dica, r.left, r.top); } });
+document.addEventListener('focusout', () => mostrar(''));
+document.addEventListener('scroll', () => mostrar(''), true);
+
+// ------------------------------------------------------------------ abrir (a senha só é usada aqui, no seu aparelho)
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function destrancar(p, senha) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  const chave = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(p.sal), iterations: p.voltas }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(p.iv) }, chave, b64(p.dados));
+  return JSON.parse(await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+let senha = '';
+try { senha = localStorage.central_senha || ''; } catch {}
+if (location.hash.length > 1) {
+  try { senha = decodeURIComponent(location.hash.slice(1)); } catch {}
+  history.replaceState(null, '', location.pathname); // tira a senha do endereço
+}
+let ultimoIv = '';
+async function carregar() {
+  const p = await fetch(`dados.json?${Date.now()}`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('sem dados'); return r.json(); });
+  if (p.aberto) { aberto = true; D = p.aberto; }
+  else {
+    if (!senha) return pedir('');
+    if (p.iv !== ultimoIv) {
+      let novo;
+      try { novo = await destrancar(p, senha); } catch { return pedir('Senha errada. Confira e tente de novo.'); }
+      D = novo;
+      ultimoIv = p.iv;
+      try { localStorage.central_senha = senha; } catch {}
+    }
+  }
+  $('#porta').hidden = true;
+  $('#app').hidden = false;
+  desenhar();
+}
+function pedir(msg) { $('#app').hidden = true; $('#porta').hidden = false; $('#msg').textContent = msg; senha = ''; }
+$('#porta').addEventListener('submit', (ev) => { ev.preventDefault(); senha = $('#senha').value.trim(); $('#msg').textContent = 'Abrindo...'; carregar().catch(semDados); });
+const semDados = () => { if (!D) { $('#porta').hidden = false; $('#msg').textContent = 'Não consegui baixar os dados. Confira a internet e recarregue a página.'; } };
+async function ciclo() {
+  if (!document.hidden) await carregar().catch(semDados);
+  if (D) setTimeout(ciclo, aberto ? 20e3 : 120e3);
+}
+ciclo();
+$('#porta').addEventListener('submit', () => { const t = setInterval(() => { if (D) { clearInterval(t); setTimeout(ciclo, 120e3); } }, 1000); }, { once: true });
+</script>
+</body>
+</html>
