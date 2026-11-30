@@ -437,10 +437,11 @@ function pedir(msg) { $('#app').hidden = true; $('#porta').hidden = false; $('#m
 $('#porta').addEventListener('submit', (ev) => { ev.preventDefault(); senha = $('#senha').value.trim(); $('#msg').textContent = 'Abrindo...'; carregar().catch(semDados); });
 const semDados = () => { if (!D) { $('#porta').hidden = false; $('#msg').textContent = 'Não consegui baixar os dados. Confira a internet e recarregue a página.'; } };
 async function ciclo() {
-  if (!document.hidden) await carregar().catch(semDados);
+  if (!document.hidden || !D) await carregar().catch(semDados);
   if (D) setTimeout(ciclo, aberto ? 20e3 : 120e3);
 }
 ciclo();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) carregar().catch(() => {}); });
 $('#porta').addEventListener('submit', () => { const t = setInterval(() => { if (D) { clearInterval(t); setTimeout(ciclo, 120e3); } }, 1000); }, { once: true });
 </script>
 </body>
