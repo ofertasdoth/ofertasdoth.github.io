@@ -144,7 +144,7 @@ function avisos() {
   const l = [], agora = D.gerado, hoje = dISO(agora);
   const d = D.dias[hoje];
   if (estado()[0] === 'ruim') l.push(['ruim', 'Era para o robô estar postando agora, mas não chega notícia dele. Confira se o PC ligou e se a internet está funcionando.']);
-  if (d?.erros['ml-login']) l.push(['', `O Mercado Livre pediu login ou captcha ${d.erros['ml-login']}x hoje. Enquanto não resolver na janela do Chrome do robô, saem menos ofertas com cupom.`]);
+  if (D.robo.mlPreso) l.push(['', `O Mercado Livre pediu login ou captcha em ${dm(dISO(D.robo.mlPreso))} às ${hm(D.robo.mlPreso)}. Resolva na janela do Chrome do robô (abra mercadolivre.com.br/cupons); até lá saem menos ofertas com cupom.`]);
   for (const c of D.canais) {
     const h = c.ultimo ? (agora - c.ultimo) / 3600e3 : null;
     if (h === null || (h > 4 && new Date(agora).getHours() >= 12)) l.push(['', `${c.nome} está sem post ${c.ultimo ? ha(agora - c.ultimo) : 'desde o começo'}.`]);
