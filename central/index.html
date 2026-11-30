@@ -177,6 +177,7 @@ function blocos() {
   const diasR = Object.keys(D.resultados.dias), ult = D.resultados.dias[diasR.at(-1)] || {}, pen = D.resultados.dias[diasR.at(-2)];
   const views = soma(Object.values(ult.views || {}));
   const v30 = D.resultados.vendas.filter((v) => v.quando > D.gerado - 30 * 86400e3 && !/cancel/i.test(v.situacao || ''));
+  const ml30 = Object.entries(D.resultados.ml?.dias || {}).filter(([k]) => k > dISO(D.gerado - 30 * 86400e3));
   const s = slots(), saiu = s.filter((x) => x.tipo === 'saiu').length;
   const bloco = (r, v, n) => `<div class="cartao"><div class="rot">${r}</div><div class="num">${v}</div><div class="nota">${n}</div></div>`;
   return `<div class="blocos">${[
@@ -184,7 +185,7 @@ function blocos() {
     bloco('Vídeos hoje', `${saiu} de ${s.length || 0}`, s.find((x) => x.tipo === 'vem') ? `próximo às ${s.find((x) => x.tipo === 'vem').h}` : 'dia completo'),
     bloco('Pessoas nos canais', n0(pess), `WhatsApp ${n0(soma(D.canais.map((c) => c.whatsapp)))} (grupos novos), Telegram ${n0(soma(D.canais.map((c) => c.telegram)))}`),
     bloco('Visualizações dos vídeos', n0(views), pen?.views ? `${views - soma(Object.values(pen.views)) >= 0 ? '+' : ''}${n0(views - soma(Object.values(pen.views)))} desde ${dm(diasR.at(-2))}` : 'YouTube + Facebook, desde o começo'),
-    bloco('Comissão Shopee, 30 dias', reais(soma(v30.map((v) => v.comissao))), `${v30.length} venda(s)`),
+    bloco('Comissões, 30 dias', reais(soma(v30.map((v) => v.comissao)) + soma(ml30.map(([, x]) => x.ganho))), `estimado: Mercado Livre ${reais(soma(ml30.map(([, x]) => x.ganho)))}, Shopee ${reais(soma(v30.map((v) => v.comissao)))}`),
   ].join('')}</div>`;
 }
 
@@ -329,9 +330,18 @@ function resultados() {
   const seg = Object.entries(u.seguidores || {}).map(([k, v]) => `<tr><td>${REDE[k]}</td><td>${n0(v)}${dif(v, p.seguidores?.[k])}</td><td>${u.views?.[k] == null ? 'sem acesso' : n0(u.views[k]) + dif(u.views[k], p.views?.[k])}</td></tr>`).join('');
   const desde = periodo >= 999 ? 0 : new Date(`${diasPeriodo()[0]}T00:00:00`).getTime();
   const vs = D.resultados.vendas.filter((v) => v.quando >= desde);
+  const ml = D.resultados.ml || { dias: {}, vendas: [] }, dP = periodo >= 999 ? Object.keys(ml.dias).sort() : diasPeriodo();
+  const mlV = ml.vendas.filter((v) => v.quando >= desde), ruim = (s) => /reject|cancel/i.test(s || '');
+  const SIT = { IN_REVIEW: 'em análise', APPROVED: 'aprovada', REJECTED: 'recusada', CANCELED: 'cancelada', CANCELLED: 'cancelada', PENDING: 'pendente', COMPLETED: 'concluída', PAID: 'paga' };
+  const todas = [...mlV.map((v) => ({ ...v, loja: 'Mercado Livre' })), ...vs.map((v) => ({ ...v, loja: 'Shopee', titulo: v.itens.join(', ') }))].sort((a, b) => b.quando - a.quando);
+  const mlD = dP.map((d) => ml.dias[d]).filter(Boolean), cl = soma(mlD.map((x) => x.cliques)), ga = soma(mlD.map((x) => x.ganho)), ven = soma(mlD.map((x) => x.vendas));
+  const boasS = vs.filter((v) => !ruim(v.situacao));
+  const vendasHtml = `<h2>Vendas e comissões</h2><div class="cartao"><div class="rola"><table><thead><tr><th>Loja</th><th>Cliques</th><th>Vendidos</th><th>Comissão estimada</th></tr></thead><tbody><tr><td>Mercado Livre</td><td>${n0(cl)}</td><td>${n0(ven)}</td><td>${reais(ga)}</td></tr><tr><td>Shopee</td><td>sem acesso</td><td>${n0(boasS.length)}</td><td>${reais(soma(boasS.map((v) => v.comissao)))}</td></tr><tr><td>TikTok Shop</td><td colspan="3">só no aplicativo do TikTok</td></tr></tbody></table></div><p class="nota">No período escolhido. A comissão é estimada: cada venda ainda passa pela aprovação da loja.${ml.quando ? ` Mercado Livre conferido em ${dm(dISO(ml.quando))} às ${hm(ml.quando)}.` : ' Mercado Livre ainda não conferido.'}</p></div>
+  <div class="duas" style="margin-top:12px"><div class="cartao"><h3>Comissão por dia no Mercado Livre</h3><p class="sub">Em reais</p>${colunas(dP, [{ nome: 'Comissão (R$)', cor: 'var(--s1)', v: (d) => ml.dias[d]?.ganho || 0 }], 'Comissão por dia')}</div><div class="cartao"><h3>Cliques por dia nos links do Mercado Livre</h3><p class="sub">${cl ? `A cada 100 cliques, ${n0((ven / cl) * 100)} produto(s) vendido(s)` : 'Nenhum clique no período'}</p>${colunas(dP, [{ nome: 'Cliques', cor: 'var(--s1)', v: (d) => ml.dias[d]?.cliques || 0 }], 'Cliques por dia')}</div></div>
+  <div class="cartao"><h3>Produtos vendidos</h3><div class="rola" style="max-height:380px;overflow:auto"><table><thead><tr><th class="txt">Produto</th><th>Dia</th><th>Loja</th><th>Valor</th><th>Comissão</th><th>Situação</th></tr></thead><tbody>${todas.map((v) => `<tr><td class="txt">${esc(v.titulo)}</td><td>${dm(dISO(v.quando))}</td><td>${v.loja}</td><td>${reais(v.valor)}</td><td>${reais(v.comissao)}</td><td${ruim(v.situacao) ? ' class="nao"' : ''}>${esc(SIT[v.situacao] || String(v.situacao || '').toLowerCase())}</td></tr>`).join('') || '<tr><td class="txt">Nenhuma venda no período</td></tr>'}</tbody></table></div></div>`;
   const falhas = Object.entries(D.resultados.falhas || {});
-  return `<h2>Resultados</h2><div class="duas"><div class="cartao"><h3>Pessoas nos canais</h3><p class="sub">Somando todos os canais</p>${ds.length ? linhas(ds, [{ nome: 'WhatsApp', cor: 'var(--s1)', v: (d) => tot(d, 'whatsapp') }, { nome: 'Telegram', cor: 'var(--s2)', v: (d) => tot(d, 'telegram') }], 'Pessoas nos canais por dia') : 'Sem contagem no período.'}<p class="nota">${esc(obs)}</p></div>
-  <div class="cartao"><h3>Redes dos vídeos</h3><p class="sub">Seguidores e visualizações desde o começo</p><div class="rola"><table><thead><tr><th>Rede</th><th>Seguidores</th><th>Visualizações</th></tr></thead><tbody>${seg}</tbody></table></div><h3 style="margin-top:18px">Vendas</h3><p class="sub">No período escolhido</p><div class="rola"><table><tbody><tr><td>Shopee</td><td>${vs.length} venda(s)</td><td>${reais(soma(vs.map((v) => v.comissao)))} de comissão</td></tr><tr><td>Mercado Livre</td><td colspan="2">${link('https://www.mercadolivre.com.br/afiliados/dashboard', 'ver no site de afiliados')}</td></tr></tbody></table></div>${vs.slice(-8).reverse().map((v) => `<p class="nota">${dm(dISO(v.quando))}: ${esc(v.itens.join(', '))}, ${reais(v.comissao)} (${esc(v.situacao)})</p>`).join('')}${falhas.length ? `<p class="nota nao">Não consegui atualizar agora: ${esc(falhas.map(([k, v]) => `${k} (${v})`).join('; '))}. Os números são da última vez que deu certo.</p>` : ''}</div></div>`;
+  return `${vendasHtml}<h2>Pessoas e redes</h2><div class="duas"><div class="cartao"><h3>Pessoas nos canais</h3><p class="sub">Somando todos os canais</p>${ds.length ? linhas(ds, [{ nome: 'WhatsApp', cor: 'var(--s1)', v: (d) => tot(d, 'whatsapp') }, { nome: 'Telegram', cor: 'var(--s2)', v: (d) => tot(d, 'telegram') }], 'Pessoas nos canais por dia') : 'Sem contagem no período.'}<p class="nota">${esc(obs)}</p></div>
+  <div class="cartao"><h3>Redes dos vídeos</h3><p class="sub">Seguidores e visualizações desde o começo</p><div class="rola"><table><thead><tr><th>Rede</th><th>Seguidores</th><th>Visualizações</th></tr></thead><tbody>${seg}</tbody></table></div>${falhas.length ? `<p class="nota nao">Não consegui atualizar agora: ${esc(falhas.map(([k, v]) => `${k} (${v})`).join('; '))}. Os números são da última vez que deu certo.</p>` : ''}</div></div>`;
 }
 
 const FEED = {
