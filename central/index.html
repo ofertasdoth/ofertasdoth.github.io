@@ -287,12 +287,12 @@ function canais() {
   const mediaCanal = (c) => media(inteiros(ds).filter((d) => D.dias[d].canais[c]).map((d) => so(d, c, 'aovivo') + so(d, c, 'agendado')));
   const linha = [...D.canais, ...extra].map((c) => {
     const v = soma(ds.map((d) => so(d, c.chave, 'aovivo'))), a = soma(ds.map((d) => so(d, c.chave, 'agendado'))), sem = soma(ds.map((d) => D.dias[d].semOferta[c.chave]));
-    return `<tr><td>${esc(c.nome)}</td><td>${so(hoje, c.chave, 'aovivo') + so(hoje, c.chave, 'agendado')}</td><td>${n0(mediaCanal(c.chave))}</td><td>${n0(v)}</td><td>${n0(a)}</td><td>${n0(sem)}</td><td>${c.ultimo ? ha(D.gerado - c.ultimo) : ''}</td><td>${c.whatsapp ?? ''}</td><td>${c.telegram ?? ''}</td></tr>`;
+    return `<tr><td>${esc(c.nome)}</td><td>${so(hoje, c.chave, 'aovivo') + so(hoje, c.chave, 'agendado')}</td><td>${n0(mediaCanal(c.chave))}</td><td>${n0(v)}</td><td>${n0(a)}</td><td>${n0(soma(ds.map((d) => so(d, c.chave, 'reenvio'))))}</td><td>${n0(sem)}</td><td>${c.ultimo ? ha(D.gerado - c.ultimo) : ''}</td><td>${c.whatsapp ?? ''}</td><td>${c.telegram ?? ''}</td></tr>`;
   }).join('');
   const lojas = {};
   for (const d of ds) for (const [k, v] of Object.entries(D.dias[d].lojas)) lojas[k] = (lojas[k] || 0) + v;
   const ll = Object.entries(lojas).sort((a, b) => b[1] - a[1]), tot = soma(ll.map((x) => x[1])) || 1;
-  return `<h2>Canais</h2><div class="cartao"><div class="rola"><table><thead><tr><th>Canal</th><th>Hoje</th><th>Por dia</th><th>Ao vivo</th><th>Agendados</th><th>Vezes sem oferta</th><th>Último post</th><th>WhatsApp</th><th>Telegram</th></tr></thead><tbody>${linha}</tbody></table></div><p class="nota">"Vezes sem oferta": chegou a vez do canal e não havia produto novo que passasse nas regras. WhatsApp e Telegram são pessoas (contando você e o robô); a comunidade antiga da Casa não entra na conta.</p></div>
+  return `<h2>Canais</h2><div class="cartao"><div class="rola"><table><thead><tr><th>Canal</th><th>Hoje</th><th>Por dia</th><th>Ao vivo</th><th>Agendados</th><th>Reaproveitados</th><th>Vezes sem oferta</th><th>Último post</th><th>WhatsApp</th><th>Telegram</th></tr></thead><tbody>${linha}</tbody></table></div><p class="nota">"Reaproveitados": já tinham saído no Telegram e depois foram para o WhatsApp (não contam duas vezes). "Vezes sem oferta": chegou a vez do canal e não havia produto novo que passasse nas regras. WhatsApp e Telegram são pessoas (contando você e o robô); a comunidade antiga da Casa não entra na conta.</p></div>
   <div class="cartao"><h3>De qual loja saíram os posts</h3><p class="sub">No período escolhido</p>${barras(ll.map(([k, v]) => [LOJA[k] || k, v, `${n0((v / tot) * 100)}%`]))}<p class="nota">Também saíram ${n0(soma(ds.map((d) => D.dias[d].cupons)))} posts de cupons e ${n0(soma(ds.map((d) => D.dias[d].convites)))} rodadas de convite.</p></div>`;
 }
 
@@ -336,6 +336,7 @@ function resultados() {
 
 const FEED = {
   post: (e) => `✅ ${esc(nomeCanal(e.canal))}: ${esc(e.titulo)}`,
+  reenvio: (e) => `✅ ${esc(nomeCanal(e.canal))}, reaproveitado no WhatsApp: ${esc(e.titulo)}`,
   cupons: (e) => esc(e.texto), convite: (e) => esc(e.texto), desligou: (e) => esc(e.texto), janela: (e) => esc(e.texto),
   ligou: () => '🤖 Robô ligou', video: (e) => `🎬 Vídeo pronto: ${esc(e.titulo)}`, rede: (e) => `▶️ Vídeo publicado: ${esc(REDE[e.rede])}`,
   semoferta: (e) => `Sem oferta nova para ${esc(nomeCanal(e.canal))}, passou para o próximo`, erro: (e) => `⚠️ ${esc(D.tiposErro[e.tipo]?.nome || e.texto)}`,
