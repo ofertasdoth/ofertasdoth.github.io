@@ -198,8 +198,8 @@ function blocos() {
   const bloco = (r, v, n) => `<div class="cartao"><div class="rot">${r}</div><div class="num">${v}</div><div class="nota">${n}</div></div>`;
   return `<h2>Dinheiro, últimos 30 dias</h2><div class="blocos">${[
     bloco('Entrou (comissão)', reais(c.receita), 'estimado, antes da aprovação das lojas'),
-    bloco('Gastou', reais(c.custo), `energia ${D.custos?.energia.temLeitura ? '' : '(estimada) '}${reais(c.energia)}${c.anuncios ? `, anúncios ${reais(c.anuncios)}` : ''}${c.ia ? `, IA ${reais(c.ia)}` : ''}`),
-    bloco(c.lucro >= 0 ? 'Sobrou (lucro)' : 'Faltou (prejuízo)', `<span class="${c.lucro >= 0 ? 'ok' : 'nao'}">${reais(c.lucro)}</span>`, 'entrou menos gastou'),
+    bloco('Gastou', D.custos ? reais(c.custo) : 'aguarde', !D.custos ? 'aparece quando o robô religar' : `energia ${D.custos?.energia.temLeitura ? '' : '(estimada) '}${reais(c.energia)}${c.anuncios ? `, anúncios ${reais(c.anuncios)}` : ''}${c.ia ? `, IA ${reais(c.ia)}` : ''}`),
+    bloco(c.lucro >= 0 ? 'Sobrou (lucro)' : 'Faltou (prejuízo)', !D.custos ? 'aguarde' : `<span class="${c.lucro >= 0 ? 'ok' : 'nao'}">${reais(c.lucro)}</span>`, 'entrou menos gastou'),
   ].join('')}</div><h2>Trabalho do robô</h2><div class="blocos">${[
     bloco('Posts hoje', n0(totalDia(d)), `a média dos últimos 7 dias é ${n0(media(ant.map(totalDia)))} por dia`),
     bloco('Vídeos hoje', `${saiu} de ${s.length || 0}`, s.find((x) => x.tipo === 'vem') ? `próximo às ${s.find((x) => x.tipo === 'vem').h}` : 'dia completo'),
