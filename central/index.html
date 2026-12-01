@@ -178,8 +178,9 @@ function avisos() {
 function slots() {
   const m = minAgora(D.gerado);
   const livres = [...D.redesHoje.saidos];
-  return D.agenda.redes.map((h) => {
-    const i = livres.findIndex((s) => { const x = minAgora(s.quando) - minDe(h); return x >= 0 && x < 50; });
+  return D.agenda.redes.map((h, k, hs) => {
+    const fim = hs[k + 1] ? minDe(hs[k + 1]) : 1440; // vídeo recuperado mais tarde vale até o próximo horário
+    const i = livres.findIndex((s) => { const x = minAgora(s.quando); return x >= minDe(h) && x < fim; });
     if (i >= 0) return { h, tipo: 'saiu', v: livres.splice(i, 1)[0] };
     const passou = m - minDe(h);
     return { h, tipo: passou > 40 ? 'falta' : passou >= 0 ? 'fazendo' : 'vem' };
